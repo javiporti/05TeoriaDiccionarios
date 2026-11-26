@@ -79,14 +79,21 @@ unsigned long long hashSuma(const std::string& s) {
 //     B = 31 (primo e impar; es la base de java.lang.String.hashCode). El
 //     resultado DESBORDA enseguida: con unsigned eso no es un error, es
 //     aritmetica modulo 2^64, y el hash sigue siendo determinista.
-unsigned long long hashPolinomico(const std::string& s) {
-    // TODO: implementar con la regla de Horner y base B = 31.
+unsigned long long hashPolinomico(const std::string& s, int B=31) {
     // Pista: igual que hashSuma(), pero multiplicando lo acumulado por B
     // ANTES de sumar cada caracter. Usa static_cast<unsigned char>(c) para
     // que los caracteres con acento (negativos en char) no resten.
-    (void)s;
-    return 0;
+    //------------------------------------------------------------------------
+    unsigned long long h = 0;
+    for (unsigned char c : s){
+        h = h * B + c;
+    }
+    return h;
 }
+
+
+// -------------------- END -----------------------------------------------------------------------
+
 
 // =========================================================================
 // Herramientas de medida

@@ -177,7 +177,7 @@ private:
     // -----------------------------------------------------------------------
     std::vector<Nodo*> cubetas_;
     int n_ = 0;
-    bool redimensionar_;
+    bool redimensionar_; // cuando n > m -> redimensionar_ = true;
     mutable long long comparaciones_ = 0;
     long long recolocados_ = 0;
     static constexpr double ALFA_MAX = 1.0;
@@ -196,19 +196,23 @@ private:
     // No hace falta ni un new ni un delete de Nodo: los nodos se REENLAZAN
     // en las nuevas listas (solo cambia su campo siguiente).
     void rehash(int nuevoM) {
-        // TODO: implementar.
-        // Pasos:
-        //   1. Crear std::vector<Nodo*> nuevas(nuevoM, nullptr).
-        //   2. Recorrer cada lista de cubetas_; para cada nodo p:
-        //        - guardar p->siguiente ANTES de tocar nada (si no, se
-        //          pierde el resto de la lista vieja),
-        //        - calcular su nueva cubeta j = hashPolinomico(p->clave) % nuevoM,
-        //        - meterlo al principio de nuevas[j],
-        //        - sumar 1 a recolocados_ (para la medida del main).
-        //   3. cubetas_.swap(nuevas).
-        (void)nuevoM;
+        std::vector<Nodo*> nuevas(nuevoM, nullptr);
+        for (Nodo*p : cubetas_){
+            while(p != nullptr){
+                Nodo* sig = p -> siguiente; //guardamos el nodo siguiente de p de la lista vieja
+                int j = hashPolinomico(p->clave) % nuevoM;
+                p -> siguiente = nuevas[j];
+                nuevas[j] = p;
+                recolocados_++;
+                p = sig;
+            }
+        }
+        cubetas_.swap(nuevas);
     }
 };
+
+
+// --------------------------------- END ------------------------------------------------
 
 std::vector<std::string> generarPalabras(int n, unsigned semilla) {
     static const char* silabas[] = {"ca", "sa", "ma", "pe", "ro", "la", "ti", "no", "me", "su",
