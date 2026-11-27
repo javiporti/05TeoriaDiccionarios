@@ -217,16 +217,12 @@ private:
     // letra, y al volver se le quita (como una pila). Cada nodo con
     // finDePalabra aporta 'palabra' a la salida.
     static void recoger(const Nodo* n, std::string& palabra, std::vector<std::string>& salida) {
-        // TODO: implementar.
-        // Pistas:
-        //   - Visitar: si n->finDePalabra, 'palabra' es una clave completa.
-        //   - Los hijos se recorren con un for sobre el diccionario:
-        //         for (const auto& par : n->hijos)   // par.first: la letra
-        //                                            // par.second: el Nodo*
-        //   - Antes de bajar, palabra.push_back(letra); al volver,
-        //     palabra.pop_back(). Mira imprimirEn() de TrieArray: es el
-        //     mismo recorrido, imprimiendo en vez de recoger.
-        (void)n; (void)palabra; (void)salida;
+        if (n -> finDePalabra) salida.push_back(palabra);
+        for (const auto& par : n -> hijos){
+            palabra.push_back(par.first);
+            recoger(par.second, palabra, salida);
+            palabra.pop_back();
+        }
     }
 
     static void liberar(Nodo* n) {
